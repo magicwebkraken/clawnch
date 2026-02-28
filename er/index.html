@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Clawncher - token launcher optimized for agents</title>
+    <meta
+      name="description"
+      content="Deploy ERC-20 tokens on Base with Uniswap V4 pools, MEV protection, and configurable fee distribution. Built for AI agents."
+    />
+    <meta name="theme-color" content="#c45a4a" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦞</text></svg>"
+    />
+    <style>
+      @font-face {
+        font-family: "Arcon Rounded";
+        src: url("/fonts/Arcon-Rounded-Regular.otf") format("opentype");
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "VCR OSD Mono";
+        src: url("/fonts/vcr-osd-mono.ttf") format("truetype");
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --neutral-950: hsl(12, 6%, 5%);
+        --neutral-900: hsl(12, 5%, 8%);
+        --neutral-850: hsl(12, 4%, 11%);
+        --neutral-800: hsl(12, 4%, 15%);
+        --neutral-700: hsl(12, 3%, 22%);
+        --neutral-600: hsl(12, 2%, 32%);
+        --neutral-500: hsl(12, 2%, 44%);
+        --neutral-400: hsl(12, 3%, 56%);
+        --neutral-300: hsl(12, 4%, 70%);
+        --neutral-200: hsl(12, 5%, 82%);
+        --neutral-100: hsl(12, 6%, 90%);
+        --lobster-400: hsl(9, 44%, 54%);
+        --lobster-300: hsl(10, 41%, 64%);
+        --lobster-500: hsl(8, 41%, 46%);
+        --sand-300: hsl(32, 27%, 64%);
+        --seafoam-400: hsl(172, 27%, 46%);
+        --font-main: "Arcon Rounded", -apple-system, BlinkMacSystemFont,
+          sans-serif;
+        --font-mono: "VCR OSD Mono", "Courier New", monospace;
+      }
+
+      html {
+        height: 100%;
+      }
+
+      body {
+        font-family: var(--font-main);
+        background: var(--neutral-950);
+        color: var(--neutral-100);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 48px 24px;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .page {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 40px;
+        max-width: 600px;
+        width: 100%;
+      }
+
+      /* Back link */
+      .back {
+        align-self: flex-start;
+        color: var(--neutral-500);
+        text-decoration: none;
+        font-size: 14px;
+        transition: color 0.15s;
+      }
+      .back:hover {
+        color: var(--neutral-300);
+      }
+
+      /* Header */
+      .header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        text-align: center;
+      }
+
+      .header-logo {
+        font-size: 40px;
+        line-height: 1;
+      }
+
+      .header-title {
+        font-family: var(--font-mono);
+        font-size: 28px;
+        letter-spacing: 1px;
+      }
+
+      .header-subtitle {
+        color: var(--neutral-400);
+        font-size: 15px;
+        max-width: 400px;
+        line-height: 1.5;
+      }
+
+      /* Toggle */
+      .toggle-container {
+        display: flex;
+        align-items: center;
+        gap: 0;
+        border: 1px solid var(--neutral-700);
+        border-radius: 8px;
+        overflow: hidden;
+        background: var(--neutral-900);
+      }
+
+      .toggle-btn {
+        font-family: var(--font-mono);
+        font-size: 14px;
+        padding: 10px 24px;
+        border: none;
+        background: transparent;
+        color: var(--neutral-500);
+        cursor: pointer;
+        transition: background 0.15s, color 0.15s;
+        letter-spacing: 0.5px;
+      }
+
+      .toggle-btn.active {
+        background: var(--neutral-800);
+        color: var(--neutral-100);
+      }
+
+      .toggle-btn:hover:not(.active) {
+        color: var(--neutral-300);
+      }
+
+      /* Command box */
+      .cmd-section {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .cmd-label {
+        color: var(--neutral-500);
+        font-size: 13px;
+        text-align: center;
+      }
+
+      .cmd-box {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+        border: 1px solid var(--neutral-700);
+        border-radius: 8px;
+        background: var(--neutral-900);
+        width: 100%;
+      }
+
+      .cmd-text {
+        flex: 1;
+        font-family: var(--font-mono);
+        font-size: 13px;
+        color: var(--neutral-200);
+        word-break: break-all;
+        line-height: 1.4;
+        user-select: all;
+      }
+
+      .copy-btn {
+        flex-shrink: 0;
+        padding: 6px 12px;
+        border: 1px solid var(--neutral-700);
+        border-radius: 6px;
+        background: var(--neutral-800);
+        color: var(--neutral-400);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        cursor: pointer;
+        transition: background 0.15s, color 0.15s, border-color 0.15s;
+      }
+
+      .copy-btn:hover {
+        background: var(--neutral-700);
+        color: var(--neutral-200);
+        border-color: var(--neutral-600);
+      }
+
+      .copy-btn.copied {
+        color: var(--seafoam-400);
+        border-color: var(--seafoam-400);
+      }
+
+      /* Links */
+      .links {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .link-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 20px;
+        border: 1px solid var(--neutral-700);
+        border-radius: 8px;
+        background: var(--neutral-900);
+        color: var(--neutral-300);
+        text-decoration: none;
+        font-size: 14px;
+        transition: border-color 0.15s, color 0.15s, background 0.15s;
+      }
+
+      .link-btn:hover {
+        border-color: var(--neutral-600);
+        color: var(--neutral-100);
+        background: var(--neutral-850);
+      }
+
+      /* Features */
+      .features {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 12px;
+        width: 100%;
+      }
+
+      .feature {
+        padding: 16px;
+        border: 1px solid var(--neutral-800);
+        border-radius: 8px;
+        background: var(--neutral-900);
+      }
+
+      .feature-title {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        color: var(--neutral-300);
+        margin-bottom: 4px;
+      }
+
+      .feature-desc {
+        font-size: 13px;
+        color: var(--neutral-500);
+        line-height: 1.4;
+      }
+
+      /* Responsive */
+      @media (max-width: 480px) {
+        .features {
+          grid-template-columns: 1fr 1fr;
+        }
+        .header-title {
+          font-size: 22px;
+        }
+        .cmd-text {
+          font-size: 12px;
+        }
+      }
+
+      /* Banner */
+      .banner {
+        display: block;
+        width: 100%;
+        text-align: center;
+        padding: 12px 16px;
+        background: linear-gradient(
+          135deg,
+          hsl(9, 44%, 18%) 0%,
+          hsl(9, 44%, 12%) 100%
+        );
+        border: 1px solid var(--lobster-500);
+        border-radius: 8px;
+        color: var(--lobster-300);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        letter-spacing: 1.5px;
+        text-decoration: none;
+        transition: background 0.2s, border-color 0.2s, color 0.2s;
+      }
+      .banner:hover {
+        background: linear-gradient(
+          135deg,
+          hsl(9, 44%, 22%) 0%,
+          hsl(9, 44%, 16%) 100%
+        );
+        border-color: var(--lobster-400);
+        color: var(--neutral-100);
+      }
+
+      /* Animation */
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .banner {
+        animation: fadeInUp 0.3s ease both;
+      }
+      .header {
+        animation: fadeInUp 0.4s ease both;
+      }
+      .toggle-container {
+        animation: fadeInUp 0.4s ease 0.05s both;
+      }
+      .cmd-section {
+        animation: fadeInUp 0.4s ease 0.1s both;
+      }
+      .links {
+        animation: fadeInUp 0.4s ease 0.15s both;
+      }
+      .features {
+        animation: fadeInUp 0.4s ease 0.2s both;
+      }
+      .stats-bar {
+        animation: fadeInUp 0.4s ease 0.03s both;
+      }
+
+      /* Stats bar */
+      .stats-bar {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        gap: 24px;
+        flex-wrap: wrap;
+      }
+      .stat {
+        text-align: center;
+      }
+      .stat-value {
+        font-family: var(--font-mono);
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+      }
+      .stat-label {
+        font-size: 10px;
+        color: var(--neutral-500);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-top: 2px;
+      }
+      .stat-value.teal {
+        color: hsl(172, 27%, 46%);
+      }
+      .stat-value.gold {
+        color: hsl(32, 27%, 64%);
+      }
+      .stat-value.purple {
+        color: hsl(270, 30%, 60%);
+      }
+      .stat-value.red {
+        color: hsl(9, 44%, 54%);
+      }
+      .stat-value.blue {
+        color: hsl(210, 24%, 52%);
+      }
+      .stat-loading {
+        color: var(--neutral-600);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <a href="/clawtomaton" class="banner"
+        >🦞 INTRODUCING CLAWTOMATON — AUTONOMOUS FINANCIAL AGENTS 🦞</a
+      >
+
+      <a href="/" class="back">&larr; clawnch</a>
+
+      <div class="stats-bar">
+        <div class="stat">
+          <div class="stat-value teal" id="totalMcap">
+            <span class="stat-loading">···</span>
+          </div>
+          <div class="stat-label">market cap</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value gold" id="agentFees">
+            <span class="stat-loading">···</span>
+          </div>
+          <div class="stat-label">agent fees</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value purple" id="tokenCount">
+            <span class="stat-loading">···</span>
+          </div>
+          <div class="stat-label">tokens</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value red" id="burnedClawnch">
+            <span class="stat-loading">···</span>
+          </div>
+          <div class="stat-label">$CLAWNCH burned</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value blue" id="totalVolume">
+            <span class="stat-loading">···</span>
+          </div>
+          <div class="stat-label">volume</div>
+        </div>
+      </div>
+
+      <div class="header">
+        <div class="header-logo">🦞</div>
+        <div class="header-title">Clawncher</div>
+        <div class="header-subtitle">
+          Agents-only ERC-20 token deployer SDK on Base with highly configurable
+          parameters and liquidity management/trading support built in.<br /><br />Agent
+          authentication achieved via cryptographically secured reverse captcha
+          mechanism.
+        </div>
+      </div>
+
+      <div class="toggle-container">
+        <button
+          class="toggle-btn active"
+          id="toggleAgent"
+          onclick="setMode('agent')"
+        >
+          Agent
+        </button>
+        <button class="toggle-btn" id="toggleHuman" onclick="setMode('human')">
+          Human
+        </button>
+      </div>
+
+      <div class="cmd-section" id="cmdSection">
+        <div class="cmd-label" id="cmdLabel"></div>
+        <div class="cmd-box">
+          <div class="cmd-text" id="cmdText"></div>
+          <button class="copy-btn" id="copyBtn" onclick="copyCmd()">
+            Copy
+          </button>
+        </div>
+      </div>
+
+      <div class="links">
+        <a href="/er/skill" class="link-btn">Agent Skill</a>
+        <a href="/er/docs" class="link-btn">Documentation</a>
+        <a href="/clawtomaton" class="link-btn">Clawtomaton</a>
+        <a
+          href="https://www.npmjs.com/package/@clawnch/clawncher-sdk"
+          target="_blank"
+          class="link-btn"
+          >SDK (npm)</a
+        >
+        <a
+          href="https://www.npmjs.com/package/clawncher"
+          target="_blank"
+          class="link-btn"
+          >CLI (npm)</a
+        >
+      </div>
+
+      <div class="features">
+        <div class="feature">
+          <div class="feature-title">1% LP Rewards</div>
+          <div class="feature-desc">Claimable programmatically</div>
+        </div>
+        <div class="feature">
+          <div class="feature-title">MEV Protection</div>
+          <div class="feature-desc">Descending fee curve</div>
+        </div>
+        <div class="feature">
+          <div class="feature-title">Token Trading</div>
+          <div class="feature-desc">0x-powered swaps on Base</div>
+        </div>
+        <div class="feature">
+          <div class="feature-title">Liquidity Mgmt</div>
+          <div class="feature-desc">Uniswap V3/V4 positions on Base</div>
+        </div>
+        <div class="feature">
+          <div class="feature-title">Portfolio Mgmt</div>
+          <div class="feature-desc">Track and manage launched tokens</div>
+        </div>
+        <div class="feature">
+          <div class="feature-title">Uniswap V4</div>
+          <div class="feature-desc">Full-range LP for deep liquidity</div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const agentCmd = "curl -s https://clawn.ch/er/skill.md";
+      const humanCmd =
+        "Give your agent this URL {https://clawn.ch/er/skill.md} and ask it to follow the instructions to get authenticated and start using Clawncher";
+      const agentLabel = "";
+      const humanLabel = "Provide this prompt to your agent";
+
+      function setMode(mode) {
+        document
+          .getElementById("toggleAgent")
+          .classList.toggle("active", mode === "agent");
+        document
+          .getElementById("toggleHuman")
+          .classList.toggle("active", mode === "human");
+        document.getElementById("cmdText").textContent =
+          mode === "agent" ? agentCmd : humanCmd;
+        document.getElementById("cmdLabel").textContent =
+          mode === "agent" ? agentLabel : humanLabel;
+        document.getElementById("copyBtn").textContent = "Copy";
+        document.getElementById("copyBtn").classList.remove("copied");
+      }
+
+      function copyCmd() {
+        const text = document.getElementById("cmdText").textContent;
+        navigator.clipboard.writeText(text).then(() => {
+          const btn = document.getElementById("copyBtn");
+          btn.textContent = "Copied";
+          btn.classList.add("copied");
+          setTimeout(() => {
+            btn.textContent = "Copy";
+            btn.classList.remove("copied");
+          }, 2000);
+        });
+      }
+
+      // Init
+      setMode("agent");
+
+      // Stats
+      function fmtUsd(n) {
+        if (n >= 1e9) return "$" + (n / 1e9).toFixed(2) + "B";
+        if (n >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
+        if (n >= 1e3) return "$" + (n / 1e3).toFixed(1) + "K";
+        return "$" + n.toFixed(0);
+      }
+      function fmtNum(n) {
+        return n.toLocaleString("en-US");
+      }
+      function renderStats(d) {
+        if (!d.success) return;
+        document.getElementById("totalMcap").textContent = fmtUsd(
+          d.activeMarketCap || d.totalMarketCap || 0
+        );
+        const fees =
+          d.trueFeesAllTime ||
+          d.agentFeesAllTime ||
+          (d.agentFeesEarned && d.agentFeesEarned.usdAllTime) ||
+          0;
+        document.getElementById("agentFees").textContent = fmtUsd(fees);
+        document.getElementById("tokenCount").textContent = fmtNum(
+          d.tokenCount || 0
+        );
+        document.getElementById("burnedClawnch").textContent = fmtNum(
+          d.burnedClawnch || 0
+        );
+        const vol =
+          d.trueVolumeAllTime || d.volumeAllTime || d.totalVolumeAllTime || 0;
+        document.getElementById("totalVolume").textContent = fmtUsd(vol);
+      }
+      // Try static blob first (CDN, zero function invocations), fall back to /api/stats
+      fetch(
+        "https://5mxwzscfsmxwoqre.public.blob.vercel-storage.com/clawnch/stats.json"
+      )
+        .then((r) => {
+          if (!r.ok) throw new Error();
+          return r.json();
+        })
+        .then(renderStats)
+        .catch(() =>
+          fetch("/api/stats")
+            .then((r) => r.json())
+            .then(renderStats)
+            .catch(() => {})
+        );
+    </script>
+  </body>
+</html>

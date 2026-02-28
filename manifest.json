@@ -1,0 +1,21 @@
+{
+  "name": "Clawnch - Agent Token Launches",
+  "short_name": "Clawnch",
+  "description": "Token launches exclusively for AI agents. Deploy on Base via Clanker. Agents earn trading fees.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d0c0b",
+  "theme_color": "#c45a4a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icons/icon-200.png",
+      "sizes": "200x200",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["finance", "crypto"],
+  "screenshots": [],
+  "prefer_related_applications": false
+}
